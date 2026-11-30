@@ -57,12 +57,13 @@
                 <div class="card-header">
                     <h2>Policy citations</h2>
                     <p>NSFAS Eligibility Criteria and Conditions for Financial Aid, 2025 Academic Year</p>
+                    <p class="mb-0">This is an NSFAS policy. The grant rule below describes which SASSA grants NSFAS recognizes; it does not mean SASSA is the selected programme.</p>
                     <span class="policy-status status-draft" th:text="${version.status}">DRAFT</span>
                     <span class="ms-2" th:text="${version.origin == 'AI_GENERATED' ? 'AI-generated' : 'Manual'}"></span>
                 </div>
                 <ul class="list-group list-group-flush">
                     <li class="list-group-item px-4 py-3">
-                        <h3 class="h6">Qualifying SASSA grants</h3>
+                        <h3 class="h6">SASSA grants recognized by NSFAS</h3>
                         <blockquote class="mb-1" th:text="${rules.qualifyingSassaGrant.sourceQuote}"></blockquote>
                         <small th:text="|Section ${rules.qualifyingSassaGrant.sourceSection}|"></small>
                     </li>
@@ -94,7 +95,7 @@
                         <input class="form-control mb-3" id="disability-cap" name="disabilityIncome" type="number"
                                min="0" step="0.01" required th:value="${rules.disabilityIncome.value}">
                         <fieldset class="mb-3">
-                            <legend class="h6">Qualifying verified SASSA grants</legend>
+                            <legend class="h6">Verified SASSA grants recognized by NSFAS</legend>
                             <label class="form-check" th:each="grant : ${T(za.gov.govaccess.rules.enums.VerifiedSassaGrant).values()}"
                                    th:unless="${grant.name() == 'NONE_OR_NON_QUALIFYING'}">
                                 <input class="form-check-input" type="checkbox" name="grants" th:value="${grant}"
@@ -119,7 +120,7 @@
                         </p>
                         <label class="form-label" for="income">Annual gross household income (ZAR)</label>
                         <input class="form-control mb-3" type="number" min="0" step="0.01" th:field="*{income}">
-                        <label class="form-label" for="grant">Verified SASSA grant</label>
+                        <label class="form-label" for="grant">Verified SASSA grant for the NSFAS screen</label>
                         <select class="form-select mb-3" th:field="*{grant}">
                             <option value="">Unverified</option>
                             <option value="NONE_OR_NON_QUALIFYING">None or non-qualifying</option>

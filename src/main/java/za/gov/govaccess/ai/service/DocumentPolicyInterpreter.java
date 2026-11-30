@@ -80,7 +80,7 @@ public class DocumentPolicyInterpreter {
                             + "</Section>", chunk.text(), List.of(), schema, false, context);
             // Uploaded sources are never attested synthetic. The hosted-provider gate stays in force.
             if (AiPromptBuilder.forProvider(request, true, AiRedactionMode.BLOCK, redactor) == null) {
-                throw new IllegalArgumentException("The source contains an identifier. Redact it before importing.");
+                throw new IllegalArgumentException("The source may contain a South African identity number. Redact it before importing.");
             }
             var output = outputs.generate(request, ChunkOutput.class);
             mergeMetadata(output, merged, definitions.documentTypes());

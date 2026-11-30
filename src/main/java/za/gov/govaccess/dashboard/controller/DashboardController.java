@@ -3,6 +3,7 @@ package za.gov.govaccess.dashboard.controller;
 import org.springframework.stereotype.Controller;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.actuate.health.HealthEndpoint;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.security.core.Authentication;
@@ -17,13 +18,22 @@ class DashboardController {
     private final ApplicationIntakeService applicationIntake;
     private final PolicyVersionRepository policies;
     private final ObjectProvider<HealthEndpoint> healthEndpoint;
+    private final boolean tawkEnabled;
+    private final String tawkPropertyId;
+    private final String tawkWidgetId;
 
     DashboardController(PolicyRecordAccessService policyAccess, ApplicationIntakeService applicationIntake,
-                        PolicyVersionRepository policies, ObjectProvider<HealthEndpoint> healthEndpoint) {
+                        PolicyVersionRepository policies, ObjectProvider<HealthEndpoint> healthEndpoint,
+                        @Value("${govaccess.tawk.enabled:false}") boolean tawkEnabled,
+                        @Value("${govaccess.tawk.property-id:}") String tawkPropertyId,
+                        @Value("${govaccess.tawk.widget-id:}") String tawkWidgetId) {
         this.policyAccess = policyAccess;
         this.applicationIntake = applicationIntake;
         this.policies = policies;
         this.healthEndpoint = healthEndpoint;
+        this.tawkEnabled = tawkEnabled;
+        this.tawkPropertyId = tawkPropertyId;
+        this.tawkWidgetId = tawkWidgetId;
     }
 
     @GetMapping("/system/status")
@@ -42,6 +52,10 @@ class DashboardController {
     String overview(Authentication principal, Model model) {
         if (principal.getPrincipal() instanceof za.gov.govaccess.security.ManagedPrincipal user
                 && user.role() == za.gov.govaccess.security.ManagedRole.APPLICANT) {
+            model.addAttribute("tawkWidgetEnabled", tawkEnabled
+                    && tawkPropertyId.matches("[A-Fa-f0-9]+")
+                    && tawkWidgetId.matches("[A-Za-z0-9_-]+"));
+            model.addAttribute("tawkChatId", tawkPropertyId + "/" + tawkWidgetId);
             return "auth/applicant-workspace";
         }
         model.addAttribute("username", principal.getName());

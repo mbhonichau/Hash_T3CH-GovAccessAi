@@ -1,6 +1,8 @@
 package za.gov.govaccess.ai.service;
 
 import java.nio.charset.StandardCharsets;
+import java.time.DateTimeException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Locale;
 import java.util.regex.Pattern;
@@ -43,13 +45,26 @@ public class RegexPiiRedactor implements PiiRedactor {
     }
 
     private static String mask(String value) {
-        String masked = ID.matcher(value).replaceAll(match -> luhn(match.group()) ? "[ID]" : match.group());
+        String masked = ID.matcher(value).replaceAll(match -> southAfricanId(match.group()) ? "[ID]" : match.group());
         masked = EMAIL.matcher(masked).replaceAll("[EMAIL]");
         masked = PHONE.matcher(masked).replaceAll("[PHONE]");
         return ACCOUNT.matcher(masked).replaceAll("[ACCOUNT]");
     }
 
-    static boolean containsId(String value) { return ID.matcher(value).results().anyMatch(match -> luhn(match.group())); }
+    static boolean containsId(String value) {
+        return ID.matcher(value).results().anyMatch(match -> southAfricanId(match.group()));
+    }
+
+    private static boolean southAfricanId(String digits) {
+        if (!luhn(digits) || (digits.charAt(10) != '0' && digits.charAt(10) != '1')) return false;
+        try {
+            LocalDate.of(2000 + Integer.parseInt(digits.substring(0, 2)),
+                    Integer.parseInt(digits.substring(2, 4)), Integer.parseInt(digits.substring(4, 6)));
+            return true;
+        } catch (DateTimeException | NumberFormatException invalidBirthDate) {
+            return false;
+        }
+    }
 
     private static boolean luhn(String digits) {
         int sum = 0;

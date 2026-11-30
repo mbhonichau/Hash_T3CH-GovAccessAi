@@ -265,14 +265,14 @@ class AiFoundationTests {
         reply(server, "{\"draft\":\"Masked\"}");
         var base = request();
         var request = new AiRequest(base.promptId(), base.promptVersion(), "Email: example@example.test",
-                "ID: 0000000000018. Phone: +27 82 123 4567. Bank account: 123456789",
+                "ID: 8001015009087. Phone: +27 82 123 4567. Bank account: 123456789",
                 List.of(new AiAttachment("example@example.test".getBytes(StandardCharsets.UTF_8), "text/plain")),
                 base.jsonSchema(), 0, true, null, null, null);
         var hosted = new Provider("hosted", server.url("/v1").toString(), "test-key", "test-model", true);
         service(AiCacheMode.OFF, false, hosted).generate(request, Draft.class);
         var sent = server.takeRequest(1, TimeUnit.SECONDS).getBody().readUtf8();
         assertThat(sent).contains("[ID]", "[PHONE]", "[ACCOUNT]", "[EMAIL]")
-                .doesNotContain("0000000000018", "+27 82 123 4567", "123456789", "example@example.test");
+                .doesNotContain("8001015009087", "+27 82 123 4567", "123456789", "example@example.test");
         outcomes(SUCCESS);
     }
 

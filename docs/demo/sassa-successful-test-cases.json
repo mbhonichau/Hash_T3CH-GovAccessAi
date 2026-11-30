@@ -1,0 +1,41 @@
+{
+  "notice": "SYNTHETIC TEST DATA ONLY. These test rules and values are fictional and are not SASSA policy. Do not use them for real applications or decisions. No identity numbers are included.",
+  "fixtureRules": {
+    "description": "For this fixture only, mark a case as passing when age is at least 60, residence and supporting documents are marked verified, and declared annual income is at or below the fixture cap.",
+    "annualIncomeCapZar": 100000
+  },
+  "cases": [
+    {
+      "caseId": "DEMO-SASSA-2024-PASS-001",
+      "programme": "Social Support Grant (synthetic test fixture; not an official SASSA programme name)",
+      "testYear": 2024,
+      "versionLabel": "SASSA synthetic eligibility test 2024",
+      "applicant": {
+        "displayName": "Demo Applicant A",
+        "ageYears": 66,
+        "residencyVerified": true,
+        "identityDocumentStatus": "VERIFIED - synthetic placeholder; no document number",
+        "supportingDocumentsStatus": "VERIFIED - synthetic placeholders"
+      },
+      "declaredAnnualIncomeZar": 72000,
+      "expectedFixtureOutcome": "PASS",
+      "expectedReason": "All conditions defined by this fictional fixture are satisfied."
+    },
+    {
+      "caseId": "DEMO-SASSA-2026-PASS-001",
+      "programme": "Social Support Grant (synthetic test fixture; not an official SASSA programme name)",
+      "testYear": 2026,
+      "versionLabel": "SASSA synthetic eligibility test 2026",
+      "applicant": {
+        "displayName": "Demo Applicant B",
+        "ageYears": 68,
+        "residencyVerified": true,
+        "identityDocumentStatus": "VERIFIED - synthetic placeholder; no document number",
+        "supportingDocumentsStatus": "VERIFIED - synthetic placeholders"
+      },
+      "declaredAnnualIncomeZar": 84000,
+      "expectedFixtureOutcome": "PASS",
+      "expectedReason": "All conditions defined by this fictional fixture are satisfied."
+    }
+  ]
+}

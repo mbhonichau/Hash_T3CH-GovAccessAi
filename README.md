@@ -103,6 +103,36 @@ See the [AI implementation plan](AI_IMPLEMENTATION_PLAN.md) for the policy-draft
 
 The runtime AI toggle applies to the running instance and resets on restart. A startup-level disable remains in force when an administrator tries to enable AI at runtime.
 
+### Optional tawk.to AI policy Q&A
+
+The applicant workspace can show the tawk.to chat widget when it is configured. It is disabled by default and only appears for applicant accounts on the applicant landing page. The widget runs on tawk.to's service; do not enable it until the organisation has reviewed its privacy/data-processing terms and trained the AI using approved, public programme information. Never add applicant records, case notes, identity information, or unpublished draft policies to its knowledge sources.
+
+1. Create a tawk.to property and widget. In the widget settings, make sure Live Chat is enabled. Then enable AI Assist and create an AI agent for general programme-policy questions. Add only approved public policy pages or documents as knowledge sources. Review the sources whenever official policy changes.
+2. Configure the agent to answer only from those sources, say when it cannot find an answer, link to the official policy/application route, and direct case-specific questions to the secure applicant workspace. Disable collection of names, email addresses, phone numbers, and other personal details.
+3. Assign the AI agent to the **Live Chat** channel under the agent's Channels settings. Confirm the agent's schedule includes the current time and timezone. Test common questions, ambiguous/unsupported questions, outdated-policy questions, and multilingual questions in tawk.to's preview. Have programme staff verify the answers before showing the widget to applicants.
+4. Set the following environment variables on the application server, then restart the application:
+
+| Variable | Purpose |
+| --- | --- |
+| GOVACCESS_TAWK_ENABLED | Set to true to show the widget to applicant accounts. Defaults to false. |
+| GOVACCESS_TAWK_PROPERTY_ID | Property ID from the tawk.to widget embed code. |
+| GOVACCESS_TAWK_WIDGET_ID | Widget ID from the tawk.to widget embed code. |
+
+The integration only embeds the visitor chat widget; it does not sync GovAccess policy versions or applicant case status into tawk.to. tawk.to AI answers are informational and must not make eligibility decisions. The applicant page warns users not to share personal or case-specific details. The widget remains hidden if either ID is missing or malformed.
+
+#### If the chat appears but AI does not reply
+
+- In tawk.to, verify AI Assist is enabled for the same property as the widget.
+- Open the AI agent and verify **Live Chat** is selected under Channels. An AI agent assigned only to another channel will not answer in the website widget.
+- Check the agent schedule and timezone, and confirm its availability includes the current time.
+- In **Administration → Chat Widget → Edit Content**, confirm Live Chat is enabled for the widget.
+- Open a fresh chat and send a question. AI Assist replies to chat messages; it will not necessarily greet a visitor just because the widget opened. To show an automatic greeting, configure a welcome message or widget trigger separately.
+- If a Pre-Chat form is enabled, check that its submission is not being mistaken for the first chat question. Send a separate message after the form.
+- Use the AI agent's dashboard preview to test the same question and check the sources it used. If preview works but the website chat does not, verify the channel assignment and widget/property IDs.
+- Check the AI Assist message-credit balance and any provider or usage limits.
+
+If the chat bubble does not appear, confirm the application was restarted after setting all three environment variables, that you are signed in with an applicant account, and that the browser is on the applicant landing page. The widget is intentionally not embedded in staff pages.
+
 ### Secret scanning
 
 Run `.\scripts\Test-RepositorySecrets.ps1 -Staged` before committing, or run it without arguments to check `HEAD`. Use `-Revision <commit>` to check another commit. The script prints matching file paths and exits with an error for known credential formats or embedded password fallbacks. Rotate any exposed credentials separately.
@@ -120,7 +150,7 @@ The deployed intake project already used versions V5–V7. Application startup r
 ### AI governance and demo replay
 
 - `govaccess.ai.user-requests-per-minute` and `govaccess.ai.user-requests-per-day` default to 60 and 500 per user. A request, including any repair or provider retries, uses one logical slot. Daily windows reset at UTC midnight. Limit denials are audited with zero provider attempts.
-- A hosted-capable workspace displays the synthetic-data banner. Parsed uploads containing a Luhn-valid identity number are blocked. Identity numbers detected during scanned document OCR also stop processing before an AI call. Instruction-like content is flagged for review and proceeds through the normal validation when other input checks pass.
+- A hosted-capable workspace displays the synthetic-data banner. Parsed uploads containing a structurally plausible South African identity number (valid birth date, citizenship digit, and Luhn checksum) are blocked. Identity numbers detected during scanned document OCR also stop processing before an AI call. Instruction-like content is flagged for review and proceeds through the normal validation when other input checks pass.
 - Run `scripts/Prewarm-GovAccessDemo.ps1` with your database and live provider environment configured. It runs the registered synthetic AI workflow (the bundled NSFAS policy import) without saving a draft. RECORD archives synthetic completions and puts validated results in the replay cache. The seeded case summaries do not invoke a live model.
 - Start with the `demo` profile, using the same database, prompt and model. The startup check lists missing registered cache entries. `REPLAY_ONLY` misses fail without a provider call. Keep the demo response archive restricted to synthetic data.
 
